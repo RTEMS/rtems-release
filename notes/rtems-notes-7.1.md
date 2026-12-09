@@ -146,6 +146,7 @@ Obsoleted architectures:
     * `m68k/mvme167`
     * `m68k/ods68302`
     * `powerpc/mvme5500 (use beatnik)`
+    * `powerpc/ss555`
     * `sparc64/niagara`
     * `sparc64/usiii`
     * `sh/gensh1`
