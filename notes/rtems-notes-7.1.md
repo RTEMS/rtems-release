@@ -127,7 +127,10 @@ Obsoleted architectures:
 
 * Significant updates to existing BSPs
 
-    * `ARCH/BSP`: TBD
+    * `microblaze/microblaze_fpga`: Renamed the AXI Quad SPI
+      device-tree node from `axi_quad_spi@44a00000` to
+      `spi@44a00000`. Applications referencing the previous
+      node path must be updated accordingly.
 
 * Removal of obsoleted BSPs
 
