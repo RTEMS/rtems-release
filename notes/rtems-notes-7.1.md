@@ -38,6 +38,9 @@ Implementation improvements usually fall into one of the following categories:
 * The `stringto*` utility methods now return `RTEMS_INVALID_ADDRESS` when
 the input string is NULL.
 
+* General improvement on Time of Day processing to ensure dates would
+be correctly processed past 2100.
+
 #### API Deprecations
 
 * TBD
