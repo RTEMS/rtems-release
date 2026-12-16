@@ -26,7 +26,12 @@ Implementation improvements usually fall into one of the following categories:
 
 #### API Additions
 
-* TBD
+* C23 timespec_get()
+* C23 <stdbit.h> with all functions
+* POSIX Issue 8 pthread_mutex_clocklock()
+* POSIX Issue 8 pthread_cond_clockwait()
+* POSIX Issue 8 pthread_rwlock_clockrdlock()
+* POSIX Issue 8 pthread_rwlock_clockwrlock()
 
 #### API Implementation Improvements
 
