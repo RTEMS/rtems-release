@@ -271,12 +271,17 @@ class generator:
                   heading: bool = False,
                   width: str = None,
                   widths: list[int] = None) -> None:
+        if len(self.table) == 0:
+            return
         cols = [len(r) for r in self.table]
         if len(set(cols)) != 1:
-            raise RuntimeError(
-                'invalid table: different number of cols ({}), tabl={}'.format(
-                    cols, self.table))
-        cols = cols[0]
+            max_cols = max(cols)
+            for row in self.table:
+                if len(row) < max_cols:
+                    row.extend([''] * (max_cols - len(row)))
+            cols = max_cols
+        else:
+            cols = cols[0]
         if mode == 'simple':
             dashes = ''
             cols_len = [0] * cols
@@ -536,12 +541,21 @@ class generator:
                         line = ''
                 elif in_table:
                     if line[0] == '|':
-                        rs = line.replace('||', '|').split('|')
+                        # Mask pipes in unicode substitution tokens (e.g. |md_0_8212|)
+                        temp_line = line
+                        for code in codes:
+                            temp_line = temp_line.replace(
+                                code, code.replace('|', '\x00'))
+                        rs = temp_line.replace('||', '|').split('|')
                         if len(rs[0]) != 0 or len(rs[-1]) != 0:
                             in_table = False
                             self.write(write_line(self, line, url))
                         else:
-                            table += [[rs[i] for i in range(1, len(rs) - 1)]]
+                            table += [[
+                                rs[i].replace('\x00', '|')
+                                for i in range(1,
+                                               len(rs) - 1)
+                            ]]
                         line = ''
                     else:
                         self.table_start()
@@ -549,21 +563,23 @@ class generator:
                         add_row = False
                         first_row = True
                         for row in table:
+                            if all(col.strip().strip(':').startswith('--')
+                                   for col in row if col.strip()):
+                                heading = True
+                                add_row = False
+                                first_row = False
+                                continue
                             if add_row:
                                 self.table_row()
                             add_row = True
                             for col in row:
-                                if col.startswith('--'):
-                                    heading = True
-                                    add_row = False
-                                else:
-                                    if first_row:
-                                        if col[0] == '=':
-                                            col = col[1:]
-                                        if col[-1] == '=':
-                                            col = col[:-1]
-                                        col = col.strip()
-                                    self.table_col(col)
+                                if first_row:
+                                    if col[0] == '=':
+                                        col = col[1:]
+                                    if col[-1] == '=':
+                                        col = col[:-1]
+                                    col = col.strip()
+                                self.table_col(col)
                             first_row = False
                         self.table_row(True)
                         self.table_end(mode='simple', heading=heading)
